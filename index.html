@@ -34,7 +34,6 @@
         .btn-amarillo { background-color: rgb(255, 230, 120); }
         .btn-naranja { background-color: rgb(255, 160, 60); }
         .btn-rojo { background-color: rgb(255, 150, 150); }
-        .btn-azul { background-color: rgb(0, 140, 255); color: white; }
         
         /* Submenú del 1 al 10 */
         .grid-tablas { 
@@ -50,9 +49,9 @@
         /* Contenedores de imágenes con súper separación */
         .linea-mat { 
             display: flex; justify-content: center; align-items: center; 
-            margin: 12px 0; gap: 40px; 
+            margin: 12px 0; gap: 40px; /* Súper separación entre x, =, etc */
         }
-        .bloque-num { display: flex; gap: 4px; } 
+        .bloque-num { display: flex; gap: 4px; } /* Separación corta entre dígitos del mismo número */
         .img-mat { width: 55px; height: 55px; object-fit: contain; }
         
         /* Input examen */
@@ -74,9 +73,6 @@
             <button class="btn btn-verde" onclick="cambiarEstado('repaso-seleccion')">Repasar Tablas</button>
             <button class="btn btn-amarillo" onclick="cambiarEstado('examen')">Examen</button>
             <button class="btn btn-naranja" onclick="cambiarEstado('minijuego')">¿Cuál falta?</button>
-            
-            <!-- Botón de música integrado de forma sencilla en el menú -->
-            <button class="btn btn-azul" id="btn-musica" onclick="alternarMusica()">🎵 Música: Activada</button>
         </div>
 
         <!-- ===== REPASO: SELECCIÓN 1 AL 10 ===== -->
@@ -111,56 +107,26 @@
             <div class="linea-mat" id="pregunta-minijuego" style="margin-top:40px;"></div>
             <div id="feedback-minijuego" style="margin-top:20px;"></div>
             
+            <!-- Teclado en pantalla interactivo para móviles -->
             <div class="grid-tablas" id="teclado-minijuego" style="margin-top:20px; gap:10px; max-width:500px;"></div>
             <button class="btn btn-rojo" onclick="cambiarEstado('menu')" id="btn-salir-mj">Salir</button>
         </div>
     </div>
 
-    <!-- ===== CONTROL DE AUDIOS Y MÚSICA ===== -->
-    <audio id="snd-bg" src="musica.mp3" loop></audio> <!-- loop hace que se repita siempre -->
+    <!-- ===== AUDIO COMPATIBLE CON LA WEB ===== -->
     <audio id="snd-bombo" src="mi_bombo.mp3"></audio>
     <audio id="snd-correcto" src="de3.mp3"></audio>
     <audio id="snd-incorrecto" src="de1.mp3"></audio>
 
     <script>
-        // Cargar elementos de audio
-        const bgMusic = document.getElementById('snd-bg');
+        // Cargar sonidos
         const bombo = document.getElementById('snd-bombo');
         const correcto = document.getElementById('snd-correcto');
         const incorrecto = document.getElementById('snd-incorrecto');
 
-        // Configuración inicial de volumen (Equivalente al 0.4 de Pygame)
-        bgMusic.volume = 0.4; 
-
-        let musicaEncendida = true;
         let tablaActual = 1;
         let exN1, exN2, exRes;
         let mjN1, mjN2, mjRes, mjOcultar;
-
-        // Intentar reproducir la música al primer toque del usuario (regla de seguridad de los navegadores web)
-        document.body.addEventListener('click', () => {
-            if (musicaEncendida && bgMusic.paused) {
-                bgMusic.play().catch(e => {});
-            }
-        }, { once: true });
-
-        // Función para encender y apagar la música
-        function alternarMusica() {
-            const btn = document.getElementById('btn-musica');
-            if (musicaEncendida) {
-                bgMusic.pause();
-                musicaEncendida = false;
-                btn.innerText = "❌ Música: Desactivada";
-                btn.style.backgroundColor = "rgb(255, 150, 150)";
-                btn.style.color = "black";
-            } else {
-                bgMusic.play().catch(e => {});
-                musicaEncendida = true;
-                btn.innerText = "🎵 Música: Activada";
-                btn.style.backgroundColor = "rgb(0, 140, 255)";
-                btn.style.color = "white";
-            }
-        }
 
         // Función para generar HTML de un número usando imágenes separadas
         function generarNumeroHTML(numero) {
@@ -194,32 +160,37 @@
             btn.innerText = i;
             btn.onclick = () => {
                 bombo.currentTime = 0;
-                bombo.play().catch(e => {}); 
+                bombo.play().catch(e => {}); // Suena tu bombo
                 mostrarTabla(i);
             };
             contenedorTablas.appendChild(btn);
         }
 
-        // Mostrar la tabla seleccionada
-        function mostrarTabla(num) {
-            tablaActual = num;
-            document.getElementById('titulo-tabla').innerText = `Tabla del ${num}`;
-            const contenedor = document.getElementById('repaso-viendo');
-            contenedor.innerHTML = '';
-            
-            for(let i = 1; i <= 10; i++) {
-                const fila = document.createElement('div');
-                fila.className = 'linea-mat';
-                fila.innerHTML = generarNumeroHTML(num) + 
-                                 generarSimboloHTML('x') + 
-                                 generarNumeroHTML(i) + 
-                                 generarSimboloHTML('=') + 
-                                 generarNumeroHTML(num * i);
-                contenedor.appendChild(fila);
-            }
-            cambiarEstado('repaso-viendo');
-        }
-
+        // Mostrar la tabla seleccionada con botones individuales en cada fila
+function mostrarTabla(num) {
+    tablaActual = num;
+    document.getElementById('titulo-tabla').innerText = `Tabla del ${num}`;
+    const contenedor = document.getElementById('repaso-viendo');
+    contenedor.innerHTML = '';
+    
+    for(let i = 1; i <= 10; i++) {
+        const fila = document.createElement('div');
+        fila.className = 'linea-mat';
+        
+        // Creamos la parte visual de la operación matemática
+        const operacionHTML = generarNumeroHTML(num) + 
+                              generarSimboloHTML('x') + 
+                              generarNumeroHTML(i) + 
+                              generarSimboloHTML('=') + 
+                              generarNumeroHTML(num * i);
+                              
+        // Le metemos la operación y el botón verde "Aceptar/Ir" al final de la fila
+        fila.innerHTML = operacionHTML + `<button class="btn-num btn-verde" style="padding: 10px 20px; font-size: 24px; margin-left: 20px;" onclick="bombo.currentTime = 0; bombo.play().catch(e => {}); cambiarEstado('repaso-seleccion');">➜</button>`;
+        
+        contenedor.appendChild(fila);
+    }
+    cambiarEstado('repaso-viendo');
+}
         // ===== LÓGICA EXAMEN =====
         function siguienteExamen() {
             exN1 = Math.floor(Math.random() * 9) + 1;
